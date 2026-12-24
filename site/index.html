@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calwire: Google and Outlook calendars in your product</title>
+<meta name="description" content="Open-source calendar API you host yourself. Connect your users' Google and Outlook calendars, find free times and book meetings, with no per-account fees.">
+<link rel="canonical" href="https://deepunyk.github.io/calwire/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Add Google and Outlook calendars to your product">
+<meta property="og:description" content="Open source. You host it, so there are no per-account fees and calendar data stays with you.">
+<meta property="og:url" content="https://deepunyk.github.io/calwire/">
+<meta property="og:image" content="https://deepunyk.github.io/calwire/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b6b4f'/><path d='M8 11h16M8 16h9M8 21h16' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--ink:#14211c;--soft:#53645d;--line:#d7dfdb;--green:#0b6b4f;--on-green:#fff;--free:#d3eee2;--google:#dfe7fb;--google-ink:#27458f;--outlook:#fbe6d4;--outlook-ink:#87430f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1613;--card:#17201c;--ink:#e8efeb;--soft:#a1b1aa;--line:#2b3832;--green:#58c79f;--on-green:#08130e;--free:#1b4636;--google:#26345c;--google-ink:#c6d4fb;--outlook:#4d3019;--outlook-ink:#fad9bd;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:68rem;margin:auto;padding-inline:1.25rem}
+a{color:var(--green);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:750}
+h2{font-size:clamp(1.5rem,3vw,2rem)}
+h3{font-size:1.1rem;letter-spacing:0}
+p{margin:.6rem 0;max-width:62ch}
+header{display:flex;justify-content:space-between;align-items:center;padding-block:1.25rem}
+header b{font-size:1.15rem}
+nav{display:flex;gap:1.25rem}
+section{padding-block:3.5rem;border-top:1px solid var(--line)}
+.hero{border:0;padding-block:2.5rem 4rem;display:grid;gap:3rem;align-items:center}
+.lead{font-size:1.15rem;color:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.button{display:inline-block;font:inherit;font-weight:650;padding:.65rem 1.15rem;border-radius:.5rem;border:1px solid var(--green);background:var(--green);color:var(--on-green);text-decoration:none;cursor:pointer}
+.button.plain{background:transparent;color:var(--green)}
+.note{font-size:.92rem;color:var(--soft)}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.1rem}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem}
+select{font:inherit;font-size:.92rem;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.4rem;padding:.25rem .4rem}
+.grid{display:grid;grid-template-columns:3.2rem 1fr 1fr 1fr;column-gap:.4rem;font-size:.85rem}
+.grid>*{height:1.55rem;display:flex;align-items:center}
+.head{font-weight:650;height:2.6rem!important;line-height:1.2}
+.head small{display:block;font-weight:400;color:var(--soft)}
+.time{color:var(--soft);font-variant-numeric:tabular-nums;font-size:.78rem;align-items:flex-start!important;margin-top:-.45rem}
+.cell{font:inherit;padding:0 .5rem;border:0;border-top:1px solid var(--line);background:transparent;color:transparent;cursor:pointer;width:100%}
+.cell:hover{background:var(--line)}
+.cell[aria-pressed=true].g{background:var(--google);color:var(--google-ink)}
+.cell[aria-pressed=true].o{background:var(--outlook);color:var(--outlook-ink)}
+.slot{border-top:1px solid var(--line);padding:0 .5rem}
+.slot.free{background:var(--free);border-top-color:var(--free);font-weight:600}
+.four{display:grid;gap:1.75rem 2.5rem;margin-top:1.75rem}
+.four p{color:var(--soft)}
+.scroll{overflow-x:auto;margin-top:1.5rem}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:.75rem .75rem .75rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+td{font-variant-numeric:tabular-nums}
+tr.us{font-weight:650}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:1.1rem;margin-top:1.25rem}
+pre{margin:0 0 1rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.92rem/1.6 ui-monospace,Menlo,Consolas,monospace}
+ul{padding-left:1.2rem;max-width:62ch}
+li{margin:.45rem 0}
+.two{display:grid;gap:2.5rem}
+footer{border-top:1px solid var(--line);padding-block:2rem 3rem;color:var(--soft);font-size:.92rem}
+@media (min-width:46rem){.four,.two{grid-template-columns:1fr 1fr}}
+@media (min-width:60rem){.hero{grid-template-columns:1fr 1.05fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>Calwire</b><nav><a href="#setup">Set up</a><a href="https://github.com/deepunyk/calwire">GitHub</a></nav></header>
+<main>
+<div class="hero">
+  <div>
+    <h1>Add Google and Outlook calendars to your product</h1>
+    <p class="lead">Calwire lets your users connect their calendar, find a time that works for everyone and book it. It's open source and you host it yourself, so there are no per-account fees and the calendar data stays with you.</p>
+    <div class="actions"><a class="button" href="#setup">Set it up</a><a class="button plain" href="https://github.com/deepunyk/calwire">View on GitHub</a></div>
+    <p class="note">Early version. I'm looking for the first three teams to try it, and I'll help you set it up. <a href="mailto:deepaknayak.work@gmail.com?subject=Calwire">Email me</a>.</p>
+  </div>
+  <div class="demo">
+    <div class="demo-top"><strong>When can Ada and Bob meet?</strong><label class="note">Length <select id="length"><option value="1">30 min</option><option value="2" selected>1 hour</option></select></label></div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="summary" role="status"></p>
+  </div>
+</div>
+
+<section>
+  <h2>What your product gets</h2>
+  <div class="four">
+    <div><h3>A "Connect calendar" button</h3><p>Send a user to a link. They sign in to Google or Microsoft and come back connected.</p></div>
+    <div><h3>Times when everyone is free</h3><p>Check several people at once, across Google and Outlook, with working hours, time zones and breaks between meetings.</p></div>
+    <div><h3>Bookings in the real calendar</h3><p>Create, move and cancel events. The provider sends the invitations.</p></div>
+    <div><h3>A message when something changes</h3><p>If someone moves or cancels a meeting in their own calendar, your product gets a webhook.</p></div>
+  </div>
+  <p>It suits hiring tools, CRMs, booking and tutoring platforms: any product where people have to find a time.</p>
+</section>
+
+<section>
+  <h2>What it costs</h2>
+  <p>Calendar services charge by the number of connected accounts. With Calwire you only pay for the server it runs on.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Per month</th><th>500 calendars</th><th>3,000 calendars</th></tr></thead>
+    <tbody>
+      <tr><td>Cronofy</td><td>$819</td><td>$2,399</td></tr>
+      <tr><td>Nylas, calendar only</td><td>about $670</td><td>about $4,050</td></tr>
+      <tr class="us"><td>Calwire</td><td colspan="2">Your hosting, from about $13</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Cronofy: <a href="https://www.nylas.com/comparison/cronofy-alternative/">as listed by Nylas</a> in October 2026. Nylas: worked out from its <a href="https://www.nylas.com/pricing/">Pro Annual plan</a> in December 2026, before any volume discount. Hosting: the smallest paid Render plans. A busy server needs a bigger one. The paid services also include support, uptime promises and security certifications, which Calwire doesn't.</p>
+</section>
+
+<section id="setup">
+  <h2>Set it up without being a developer</h2>
+  <p>Paste this into an AI agent that can run commands, like Claude Code or Codex. It does the work and stops only when you need to sign in, pay or approve something.</p>
+  <div class="prompt">
+<pre id="prompt">Set up Calwire for me by following this guide exactly:
+https://raw.githubusercontent.com/deepunyk/calwire/main/docs/agent-setup.md
+
+Host it on Railway. Connect Google and Outlook calendars.
+Do everything you can yourself. Only stop when I have to sign in, pay or approve something.</pre>
+    <button class="button" id="copy" type="button">Copy the prompt</button>
+  </div>
+  <p>Rather do it yourself? The <a href="https://github.com/deepunyk/calwire/blob/main/docs/self-hosting.md">self-hosting guide</a> covers Railway, Render and your own server, step by step.</p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Good to know first</h2>
+    <ul>
+      <li>It's new. It's tested against simulated Google and Microsoft servers, and not yet with real accounts.</li>
+      <li>The install on your own server is tested. The Railway and Render steps haven't been tried from start to finish.</li>
+      <li>You register your own app with Google and Microsoft. Google also has to verify it before more than 100 people can connect.</li>
+      <li>iCloud, and creating repeating events, aren't supported yet.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Want to try it?</h2>
+    <p>Tell me what you're building and how you handle calendars today. I'll help you get it running, and fix what breaks.</p>
+    <div class="actions"><a class="button" href="mailto:deepaknayak.work@gmail.com?subject=Calwire">Email Deepak</a><a class="button plain" href="https://github.com/deepunyk/calwire/issues">Open an issue</a></div>
+    <p class="note">deepaknayak.work@gmail.com</p>
+  </div>
+</section>
+</main>
+<footer>Made by <a href="https://www.deepaknayak.online/">Deepak Nayak</a>. Free under the MIT license. Not connected to Google, Microsoft, Cronofy or Nylas.</footer>
+</div>
+<script>
+const FIRST = 9, ROWS = 16;
+const busy = { g: new Set([0, 4, 5, 10]), o: new Set([1, 7, 12, 13]) };
+const grid = document.getElementById('grid'), length = document.getElementById('length');
+const time = (row) => `${Math.floor(FIRST + row / 2)}:${row % 2 ? '30' : '00'}`;
+const add = (tag, className, text) => { const el = document.createElement(tag); el.className = className; el.textContent = text; grid.append(el); return el; };
+const head = (name, note) => { const el = add('div', 'head', ''); const box = document.createElement('span'); box.textContent = name; const small = document.createElement('small'); small.textContent = note; box.append(small); el.append(box); };
+add('div', 'head', ''); head('Ada', 'Google'); head('Bob', 'Outlook'); head('Both free', 'from Calwire');
+const slots = [];
+for (let row = 0; row < ROWS; row++) {
+  add('div', 'time', row % 2 ? '' : time(row));
+  for (const who of ['g', 'o']) {
+    const cell = add('button', `cell ${who}`, 'Busy');
+    cell.type = 'button';
+    cell.setAttribute('aria-label', `${who === 'g' ? 'Ada' : 'Bob'} busy at ${time(row)}`);
+    cell.onclick = () => { busy[who].has(row) ? busy[who].delete(row) : busy[who].add(row); draw(); };
+    cell.draw = () => cell.setAttribute('aria-pressed', busy[who].has(row));
+  }
+  slots.push(add('div', 'slot', ''));
+}
+function draw() {
+  for (const cell of grid.querySelectorAll('.cell')) cell.draw();
+  const need = Number(length.value), starts = [];
+  const free = (row) => row < ROWS && !busy.g.has(row) && !busy.o.has(row);
+  for (let row = 0; row + need <= ROWS; row++) if (Array.from({ length: need }, (_, i) => free(row + i)).every(Boolean)) starts.push(row);
+  slots.forEach((slot, row) => {
+    slot.classList.toggle('free', starts.some((start) => row >= start && row < start + need));
+    slot.textContent = starts.includes(row) ? time(row) : '';
+  });
+  document.getElementById('summary').textContent = `${starts.length === 1 ? '1 start time works' : `${starts.length} start times work`} for both. Click the calendars to change who is busy.`;
+}
+length.onchange = draw;
+draw();
+const copy = document.getElementById('copy');
+copy.onclick = async () => {
+  try { await navigator.clipboard.writeText(document.getElementById('prompt').textContent); copy.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(document.getElementById('prompt')); copy.textContent = 'Selected, press Ctrl+C'; }
+  setTimeout(() => (copy.textContent = 'Copy the prompt'), 2500);
+};
+</script>
+</body>
+</html>

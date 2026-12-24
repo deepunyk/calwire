@@ -1,5 +1,7 @@
 # Calwire
 
+[Website](https://deepunyk.github.io/calwire/) · [Self-hosting guide](docs/self-hosting.md)
+
 Add Google and Outlook calendars to your product. Self-hosted, no per-account fees, and your users' calendar data stays on your servers.
 
 Calwire is an open-source alternative to calendar APIs like Cronofy and Nylas. You run it next to your app, and it gives you one HTTP API to:
