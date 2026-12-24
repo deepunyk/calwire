@@ -1,0 +1,20 @@
+services:
+  calwire:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://calwire:${POSTGRES_PASSWORD:?set it in .env}@postgres:5432/calwire
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: calwire
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "calwire"], interval: 3s, retries: 20 }
+    restart: unless-stopped
+volumes:
+  postgres:

@@ -1,0 +1,46 @@
+{
+  "name": "calwire",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted calendar API: connect Google and Outlook calendars to your product",
+  "license": "MIT",
+  "author": "Deepak Nayak",
+  "repository": "github:deepunyk/calwire",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/main.ts",
+    "demo": "node dev/demo.ts",
+    "bench": "node dev/bench.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src test dev",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
+    "fastify": "^5.12.10",
+    "fastify-type-provider-zod": "^7.0.0",
+    "luxon": "^3.7.2",
+    "openapi-types": "^12.1.3",
+    "pg": "^8.23.1",
+    "windows-iana": "^5.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.99.0",
+    "standardwebhooks": "^1.4.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

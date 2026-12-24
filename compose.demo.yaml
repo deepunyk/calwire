@@ -1,0 +1,14 @@
+name: calwire-demo
+services:
+  demo:
+    build: { context: ., target: demo }
+    environment:
+      DATABASE_URL: postgres://postgres:demo@postgres:5432/postgres
+    ports: ["127.0.0.1:3000:3000", "127.0.0.1:4010:4010"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: demo }
+    tmpfs: /var/lib/postgresql/data
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 2s, retries: 20 }
