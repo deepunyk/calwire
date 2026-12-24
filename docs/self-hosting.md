@@ -33,6 +33,8 @@ It starts by asking for your product's name, which people see when they connect 
 | [Render](#render) | Doing it yourself by clicking, without commands | About $13 a month |
 | [Your own server](#your-own-server) | Full control, or keeping data in a certain place | Whatever the server costs |
 
+The own-server install is tested. The Railway and Render steps have not been tried end to end yet, so please [tell us](https://github.com/deepunyk/calwire/issues) if one fails.
+
 Check the hosts' own pages for current prices. Free plans don't work: they put the server to sleep, and it has to stay awake to notice calendar changes.
 
 ## Render
