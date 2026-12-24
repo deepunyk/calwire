@@ -16,6 +16,8 @@ Do everything you can yourself. Only stop when I have to sign in, pay or approve
 
 Change "Railway" to "Render" or "my own server at 203.0.113.10" if you prefer, and leave out Google or Outlook if you only need one.
 
+It starts by asking for your product's name, which people see when they connect a calendar.
+
 **What it will still need from you.** No agent can do these, because they prove who you are:
 
 1. Sign in to the hosting company and add a payment method.

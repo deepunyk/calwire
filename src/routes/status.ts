@@ -90,7 +90,8 @@ export const statusRoutes = (ctx: Context): FastifyPluginAsyncZod => async (app)
       if (usable.length > 0 && google.connected_accounts + microsoft.connected_accounts === 0) {
         steps.push('Connect a first calendar: create a link with POST /v1/connect-links and open it in a browser.');
       }
-      return { ready: usable.length > 0, public_url: ctx.config.PUBLIC_URL, push: ctx.config.pushEnabled, providers, next_steps: steps };
+      const broken = NAMES.some((name) => ['rejected', 'incomplete'].includes(providers[name].credentials));
+      return { ready: usable.length > 0 && !broken, public_url: ctx.config.PUBLIC_URL, push: ctx.config.pushEnabled, providers, next_steps: steps };
     },
   );
 };

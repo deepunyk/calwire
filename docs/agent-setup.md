@@ -2,12 +2,22 @@
 
 You are setting up Calwire, a calendar API, for someone who may not be technical. Follow the steps in order. Each ends with a check: don't continue until it passes.
 
+## Start with one message
+
+Send the person a single message that:
+
+- Asks for the **product name** their users will see when connecting a calendar, unless you know it.
+- For their own server only, asks for its address, how to log in, and a domain name if they have one. If they do, they must add an A record from it to the server's IP address.
+- Lists what they will have to do later: sign in to the host and pay, sign in to Google and/or Microsoft, and connect their calendar at the end.
+
 ## Rules
 
-- Don't ask about anything this guide decides. Defaults: host on Railway, name everything `calwire`, use the host's own address.
-- Only stop for the person when a step is marked **PERSON**. First tell them in one message which of those are coming: sign in to the host and pay, sign in to Google and/or Microsoft, and connect their calendar at the end.
-- When you stop, give one short instruction with a link, and say what to send back.
-- Never print secrets in chat or commit them. If you can control the person's browser, use it for the console steps and let them sign in.
+- Don't ask about anything this guide decides. Defaults: host on Railway, name everything on the host `calwire`, use the host's own address.
+- After the first message, only stop for the person at steps marked **PERSON**. Give one short instruction with a link, and say what to send back.
+- They may paste credentials to you. Don't repeat them back, print them or commit them.
+- If you can control the person's browser, do the console steps yourself and let them sign in.
+- Run commands on the machine you work on, unless a step says otherwise. If your shell forgets variables between commands, set `URL` and `KEY` again each time.
+- No browser on your machine? Use `railway login --browserless` and `az login --use-device-code`. Run them in the background and send the person the link and code they print.
 - If something was partly set up before, continue from there. Don't create a second project, and never change an existing `ENCRYPTION_KEY`.
 
 ## 1. Deploy
@@ -49,20 +59,26 @@ Set variables later with `railway variable set --service calwire 'NAME=value'`, 
 
 ### Own server
 
-You need SSH access with sudo to Ubuntu or Debian, with ports 80 and 443 open. If the person has a domain, its A record must point to the server first. Without one, leave the argument out.
+The server needs Ubuntu or Debian, 2 GB of memory, ports 80 and 443 open, and SSH access with sudo. If there is a domain, check that it already points to the server. Without one, leave the argument out. Run this on the server:
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/deepunyk/calwire/main/deploy/setup-server.sh
 sudo bash setup-server.sh calendars.example.com
 ```
 
-The script prints `URL`. The settings are in `/opt/calwire/.env`, and `KEY` is `API_KEYS` there. After editing the file, run the script again.
+The script prints `URL`. Read the key without showing it:
+
+```bash
+KEY=$(ssh USER@SERVER "sudo sed -n 's/^API_KEYS=//p' /opt/calwire/.env")
+```
+
+Set variables by editing `/opt/calwire/.env` with sudo and running the script again.
 
 ### Check
 
 ```bash
 curl -fsS --retry 30 --retry-delay 5 --retry-all-errors "$URL/healthz"      # {"status":"ok"}
-curl -fsS "$URL/v1/status" -H "Authorization: Bearer $KEY"
+curl -sS --fail-with-body "$URL/v1/status" -H "Authorization: Bearer $KEY"
 ```
 
 `public_url` must equal `URL`. If it doesn't, set `PUBLIC_URL` to `URL`. If the server doesn't start, its log names the setting to fix.
@@ -94,14 +110,24 @@ cat > permissions.json <<'JSON'
   {"id": "14dad69e-099b-42c9-810b-d002981feec1", "type": "Scope"},
   {"id": "64a6cdd6-aab1-4aaf-94b8-3cc8405e90d0", "type": "Scope"}]}]
 JSON
-APP_ID=$(az ad app create --display-name "PRODUCT NAME" \
-  --sign-in-audience AzureADandPersonalMicrosoftAccount --requested-access-token-version 2 \
-  --web-redirect-uris "$URL/oauth/microsoft/callback" \
-  --required-resource-accesses @permissions.json --query appId -o tsv)
-SECRET=$(az ad app credential reset --id "$APP_ID" --append --display-name calwire --years 1 --query password -o tsv)
+NAME="PRODUCT NAME"
+az ad app list --display-name "$NAME" --query "[].{name:displayName, appId:appId}" -o table
 ```
 
-Use the person's product name, since their users see it. Set `MICROSOFT_CLIENT_ID` to `$APP_ID` and `MICROSOFT_CLIENT_SECRET` to `$SECRET` on the host. Tell the person that the secret expires in a year.
+**If that lists an app with exactly this name, change `NAME`,** for example to `PRODUCT NAME Calendar`. `az ad app create` doesn't make a second app with the same name: it overwrites the settings of the existing one, which could break the person's own login. Only reuse an app you created for Calwire.
+
+Run the next part as one command, because Microsoft shows the secret only once:
+
+```bash
+APP_ID=$(az ad app create --display-name "$NAME" \
+  --sign-in-audience AzureADandPersonalMicrosoftAccount --requested-access-token-version 2 \
+  --web-redirect-uris "$URL/oauth/microsoft/callback" \
+  --required-resource-accesses @permissions.json --query appId -o tsv) &&
+SECRET=$(az ad app credential reset --id "$APP_ID" --append --display-name calwire --years 1 --query password -o tsv) &&
+railway variable set --service calwire "MICROSOFT_CLIENT_ID=$APP_ID" "MICROSOFT_CLIENT_SECRET=$SECRET" >/dev/null
+```
+
+On another host, replace the last line with its way of setting variables. Tell the person that the secret expires in a year.
 
 If the sign-in finds no organisation, the person needs a Microsoft 365 work account or a free [Azure account](https://azure.microsoft.com/free). If `az` can't be used, follow the [Microsoft guide](providers.md#microsoft).
 
@@ -112,7 +138,7 @@ If the sign-in finds no organisation, the person needs a Microsoft 365 work acco
 Do this once for each provider you set up:
 
 ```bash
-curl -fsS "$URL/v1/connect-links" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+curl -sS --fail-with-body "$URL/v1/connect-links" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
   -d "{\"user_id\": \"setup-test\", \"provider\": \"google\", \"redirect_url\": \"$URL/\"}"
 ```
 
@@ -122,19 +148,20 @@ curl -fsS "$URL/v1/connect-links" -H "Authorization: Bearer $KEY" -H 'Content-Ty
 |---|---|
 | `error=missing_permissions` | Repeat, ticking every calendar box |
 | `error=access_denied` | They pressed Cancel, or a Google app in Testing mode doesn't list them as a test user |
+| A Microsoft page saying the app wasn't found, or `error=provider_error` | The Microsoft ID or secret on the host is wrong. The check in step 3 can't detect that |
 | A Google or Microsoft page about the redirect URI | The registered address differs from `redirect_uri` in `/v1/status` |
 
 ## 5. Check it
 
 ```bash
-curl -fsS "$URL/v1/calendars?user_id=setup-test" -H "Authorization: Bearer $KEY"
+curl -sS --fail-with-body "$URL/v1/calendars?user_id=setup-test" -H "Authorization: Bearer $KEY"
 ```
 
 Repeat until every calendar with `"synced": true` also has `"ready": true`, usually within a minute. If one has a `last_error`, fix that first.
 
 ```bash
 START=$(date -u +%Y-%m-%dT%H:%M:%SZ); END=$(date -u -d '+7 days' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)
-curl -fsS "$URL/v1/availability" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
+curl -sS --fail-with-body "$URL/v1/availability" -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
   -d "{\"participants\": [{\"user_id\": \"setup-test\"}], \"start\": \"$START\", \"end\": \"$END\", \"duration_minutes\": 30, \"limit\": 5}"
 ```
 
