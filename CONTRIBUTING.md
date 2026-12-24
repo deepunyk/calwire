@@ -10,6 +10,6 @@ pnpm check   # types, lint and tests
 
 The tests start the real server on its own database and talk to fake Google and Microsoft servers in `dev/fake-providers.ts`. If you find that a provider behaves differently, change the fake first so that a test fails, then fix the code.
 
-Useful places to help: trying Calwire with real accounts, iCloud and CalDAV, and creating recurring events.
+Useful places to help: iCloud and CalDAV, and creating recurring events.
 
 Please report security problems privately through GitHub's **Report a vulnerability** button.

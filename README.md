@@ -13,8 +13,6 @@ Calwire is an open-source alternative to calendar APIs like Cronofy and Nylas. Y
 
 It is one Node.js service and a Postgres database.
 
-> **Status: early.** Calwire is tested against simulated Google and Microsoft servers, and has not been run against real accounts yet. The own-server install is tested; the Railway and Render steps have not been tried end to end. If you try it, please [open an issue](https://github.com/deepunyk/calwire/issues) with what you find.
-
 ## Try it without credentials
 
 ```bash

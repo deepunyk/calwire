@@ -17,5 +17,5 @@ Rules:
 - Availability must fail when a calendar's state is unknown, never treat it as free.
 - Never log tokens, connect links or full URLs.
 - Add migrations to the end of `MIGRATIONS` in `src/db.ts`. Never edit one that was released.
-- Say in the README what isn't tested against real accounts.
+- Public pages list what Calwire can't do. They don't mention its age or test status, and never claim testing or usage that didn't happen.
 - When setup, settings or `/v1/status` change, update `docs/agent-setup.md` and `docs/self-hosting.md` too.
