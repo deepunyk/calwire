@@ -1,9 +1,16 @@
-import { loadConfig } from './config.ts';
+import { ConfigError, loadConfig, type Config } from './config.ts';
 import { createPool, migrate } from './db.ts';
 import { buildServer } from './server.ts';
 import { startWorker } from './worker.ts';
 
-const config = loadConfig(process.env);
+let config: Config;
+try {
+  config = loadConfig(process.env);
+} catch (error) {
+  if (!(error instanceof ConfigError)) throw error;
+  console.error(error.message);
+  process.exit(1);
+}
 const db = createPool(config.DATABASE_URL, Math.max(20, config.SYNC_CONCURRENCY + 10));
 await migrate(db);
 const { app, ctx } = await buildServer(config, db);

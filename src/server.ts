@@ -14,6 +14,7 @@ import { availabilityRoutes } from './routes/availability.ts';
 import { connectApi, connectPages } from './routes/connect.ts';
 import { eventRoutes } from './routes/events.ts';
 import { providerHooks } from './routes/hooks.ts';
+import { homePage, statusRoutes } from './routes/status.ts';
 import { webhookRoutes } from './routes/webhooks.ts';
 
 export async function buildServer(config: Config, db: Db): Promise<{ app: FastifyInstance; ctx: Context }> {
@@ -63,6 +64,7 @@ export async function buildServer(config: Config, db: Db): Promise<{ app: Fastif
     await db.query('SELECT 1');
     return { status: 'ok' };
   });
+  await app.register(homePage(ctx));
   await app.register(connectPages(ctx));
   await app.register(providerHooks(ctx));
 
@@ -73,7 +75,7 @@ export async function buildServer(config: Config, db: Db): Promise<{ app: Fastif
         throw new ApiError(401, 'unauthorized', 'Send your API key as "Authorization: Bearer <key>"');
       }
     });
-    for (const routes of [connectApi, accountRoutes, eventRoutes, availabilityRoutes, webhookRoutes]) await v1.register(routes(ctx));
+    for (const routes of [statusRoutes, connectApi, accountRoutes, eventRoutes, availabilityRoutes, webhookRoutes]) await v1.register(routes(ctx));
   };
   await app.register(api, { prefix: '/v1' });
   return { app, ctx };

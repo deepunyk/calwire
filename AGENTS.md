@@ -7,6 +7,7 @@ Self-hosted calendar API. Read `docs/how-it-works.md` before changing sync, toke
 - `src/sync.ts`: claiming, scheduling, windows and push subscriptions.
 - `src/routes/`, `src/schemas.ts`: the HTTP API. Schemas also produce the OpenAPI document.
 - `dev/fake-providers.ts`: fake providers for tests and the demo. Keep them as awkward as the real ones.
+- `docs/agent-setup.md`: a runbook other people's agents follow to host Calwire. `deploy/`, `render.yaml` and `railway.json` belong to it.
 
 Rules:
 
@@ -16,3 +17,4 @@ Rules:
 - Never log tokens, connect links or full URLs.
 - Add migrations to the end of `MIGRATIONS` in `src/db.ts`. Never edit one that was released.
 - Say in the README what isn't tested against real accounts.
+- When setup, settings or `/v1/status` change, update `docs/agent-setup.md` and `docs/self-hosting.md` too.

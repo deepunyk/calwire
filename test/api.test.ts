@@ -273,7 +273,7 @@ describe('server', () => {
 
   it('publishes an OpenAPI document for every public route', async () => {
     const { paths } = (await h.app.inject({ url: '/docs/json' })).json();
-    expect(Object.keys(paths)).toHaveLength(14);
+    expect(Object.keys(paths)).toHaveLength(15);
     expect(Object.keys(paths).every((path) => path.startsWith('/v1/'))).toBe(true);
   });
 });

@@ -22,13 +22,22 @@ docker compose -f compose.demo.yaml up
 
 This starts Calwire with two fake users, one on Google and one on Outlook, and prints a request that finds when both are free. The API docs are at http://127.0.0.1:3000/docs.
 
-## Run it
+## Host it
 
-1. Create an app at Google, Microsoft or both: [provider setup](docs/providers.md).
-2. Copy `.env.example` to `.env` and fill it in.
-3. `docker compose up -d`, and put an HTTPS proxy in front of port 3000.
+**With an AI agent:** paste this into Claude Code, Codex or a similar agent. It only needs you for signing in, paying and approving.
 
-Database migrations run at startup. To use your own Postgres, run the image with `DATABASE_URL` set.
+```text
+Set up Calwire for me by following this guide exactly:
+https://raw.githubusercontent.com/deepunyk/calwire/main/docs/agent-setup.md
+Host it on Railway. Connect Google and Outlook calendars.
+Do everything you can yourself. Only stop when I have to sign in, pay or approve something.
+```
+
+**By clicking:** [deploy to Render](https://render.com/deploy?repo=https://github.com/deepunyk/calwire).
+
+**On your own server:** `sudo bash setup-server.sh calendars.example.com` installs everything, with HTTPS.
+
+The [self-hosting guide](docs/self-hosting.md) covers all three, with costs, backups and updates. It's written for people who don't code.
 
 ## Use it
 
@@ -66,7 +75,7 @@ curl https://calendars.example.com/v1/events \
        "attendees": [{"email": "candidate@example.com"}]}'
 ```
 
-Every route is described at `/docs`, with the OpenAPI document at `/docs/json`.
+`GET /v1/status` checks your setup and says what is left to do. Every route is described at `/docs`, with the OpenAPI document at `/docs/json`.
 
 ### Webhooks
 
@@ -92,7 +101,7 @@ Failed deliveries are retried for about 28 hours. A webhook can arrive twice or 
 ## More
 
 - [How it works](docs/how-it-works.md): how changes are synced without losing or repeating any
-- [Provider setup](docs/providers.md)
+- [Self-hosting guide](docs/self-hosting.md) and [provider setup](docs/providers.md)
 - [Contributing](CONTRIBUTING.md)
 
 MIT licensed.

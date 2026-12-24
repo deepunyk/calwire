@@ -1,26 +1,41 @@
 # Provider setup
 
-You register your own app with each provider, so the consent screen shows your product's name and nobody else can access your users' calendars. Replace `https://calendars.example.com` with your `PUBLIC_URL`.
+You register your own app with each provider, so the consent screen shows your product's name and nobody else can access your users' calendars. You need the redirect address for each one: open your Calwire address in a browser to see them.
 
 ## Google
 
-1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
-2. Under **Google Auth Platform**, set up the consent screen and add these scopes:
-   - `https://www.googleapis.com/auth/calendar.events`
-   - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
-3. Create an OAuth client of type **Web application** with the redirect URI `https://calendars.example.com/oauth/google/callback`.
-4. Put its ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+Google changes these pages now and then, so a name may differ slightly.
 
-If everyone who connects is in your own Google Workspace, choose the **Internal** user type and you are done. Otherwise, submit the app for verification before launch. Until then, only a limited number of people can connect and they see a warning. In **Testing** mode, access also expires after seven days, which shows up here as `account.needs_reconnect`.
+1. Open the [Google Cloud console](https://console.cloud.google.com/projectcreate), sign in and create a project named after your product.
+2. [Enable the Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com). Check that your new project is selected at the top.
+3. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview) and click **Get started**. Enter your product's name and your email. For the audience, choose:
+   - **Internal** if only people in your own Google Workspace will connect. You can skip step 7.
+   - **External** in every other case.
+4. Open [Data Access](https://console.cloud.google.com/auth/scopes), click **Add or remove scopes**, paste these two lines under **Manually add scopes**, then add, update and save:
+   ```text
+   https://www.googleapis.com/auth/calendar.events
+   https://www.googleapis.com/auth/calendar.calendarlist.readonly
+   ```
+5. Open [Clients](https://console.cloud.google.com/auth/clients) and click **Create client**. Choose **Web application**. Under **Authorized redirect URIs**, add your Google redirect address, for example `https://calendars.example.com/oauth/google/callback`.
+6. Copy the **client ID** and **client secret** right away: these are `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+7. Open [Audience](https://console.cloud.google.com/auth/audience) and click **Publish app**. Left in Testing, only people you list can connect, and they are disconnected after seven days.
+
+After publishing, people see a warning that the app isn't verified, and at most 100 can ever connect. Before you launch, submit the app under [Verification Center](https://console.cloud.google.com/auth/verification). You need your own domain, a home page and a privacy policy on it.
 
 ## Microsoft
 
-1. In the [Entra admin center](https://entra.microsoft.com), register an app. Choose who can sign in: usually accounts in any organisation, plus personal accounts if you want Outlook.com users.
-2. Add a **Web** redirect URI: `https://calendars.example.com/oauth/microsoft/callback`.
-3. Under **API permissions**, add these delegated Microsoft Graph permissions: `Calendars.ReadWrite`, `MailboxSettings.Read`, `offline_access`, `openid`, `profile`, `email`.
-4. Create a client secret. Put it in `MICROSOFT_CLIENT_SECRET` and the application ID in `MICROSOFT_CLIENT_ID`.
+You need a Microsoft 365 work account or an Azure account.
 
-If the app only allows one organisation, set `MICROSOFT_TENANT` to its tenant ID. Client secrets expire, so note the date: when one does, syncing stops until you replace it.
+1. Open [App registrations](https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade) and click **New registration**.
+2. Enter your product's name. Choose accounts in any organisation and personal Microsoft accounts.
+3. Under **Redirect URI**, choose **Web** and enter your Microsoft redirect address, for example `https://calendars.example.com/oauth/microsoft/callback`. Click **Register**.
+4. Copy the **Application (client) ID**: this is `MICROSOFT_CLIENT_ID`.
+5. Open **API permissions**, **Add a permission**, **Microsoft Graph**, **Delegated permissions**. Tick `Calendars.ReadWrite`, `MailboxSettings.Read`, `offline_access`, `openid`, `profile` and `email`.
+6. Open **Certificates & secrets** and click **New client secret**. Copy its **Value**, not its ID: this is `MICROSOFT_CLIENT_SECRET`.
+
+Secrets expire, so put the date in your calendar. When one does, syncing stops until you replace it.
+
+If only one organisation may connect, choose that option in step 2 and set `MICROSOFT_TENANT` to its tenant ID.
 
 Some organisations only let an admin approve apps. Their users see "Need admin approval" when they connect.
 

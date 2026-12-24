@@ -8,6 +8,13 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
     restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to calwire:3000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    restart: unless-stopped
   postgres:
     image: postgres:17-alpine
     environment:
@@ -18,3 +25,4 @@ services:
     restart: unless-stopped
 volumes:
   postgres:
+  caddy:
